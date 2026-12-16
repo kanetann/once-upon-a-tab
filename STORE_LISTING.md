@@ -107,8 +107,9 @@ Open tab URLs are only used to detect duplicates and are never sent anywhere. No
 
 ## プライバシーポリシーURL
 
-`docs/privacy.html` を GitHub Pages などで公開し、そのURLを設定する。
-例: `https://<ユーザー名>.github.io/once-upon-a-tab/privacy.html`
+https://kanetann.github.io/once-upon-a-tab/privacy.html
+
+（GitHub Pages で `main` ブランチの `docs/` を公開。`PRIVACY.md` を直したら `npm run privacy` で `docs/privacy.html` を作り直して push する）
 
 ## 画像素材
 
@@ -122,7 +123,7 @@ Open tab URLs are only used to detect duplicates and are never sent anywhere. No
 
 - [ ] Chrome Web Store デベロッパー登録（初回のみ 5 ドル）
 - [ ] `manifest.json` の `version` を確定し、`npm run zip` で zip を作成
-- [ ] `docs/privacy.html` を公開して URL を確定
+- [x] `docs/privacy.html` を公開して URL を確定
 - [ ] 実際の YouTube / Amazon と、追加したサイトで一通り動作確認
 - [ ] 掲載情報（上記）・画像・カテゴリ・言語（日本語/英語）を入力
 - [ ] 公開範囲（公開 / 限定公開）を選んで審査に提出

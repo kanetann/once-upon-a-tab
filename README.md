@@ -58,7 +58,7 @@ npm i                       # E2E と画像生成に使う Playwright を入れ�
 npm run test:e2e            # Chromium に拡張を読み込んで実際のタブ操作を検証（対象サイトへの通信は偽ページに差し替え）
 npm run store-assets        # ストア用スクリーンショットとプロモタイルを生成（store-assets/ja, en）
 npm run icons               # アイコン再生成（Pillow が必要）
-npm run privacy             # PRIVACY.md から docs/privacy.html を生成
+npm run privacy             # PRIVACY.md から docs/privacy.html を生成（公開URL: https://kanetann.github.io/once-upon-a-tab/privacy.html）
 npm run zip                 # Chrome Web Store 提出用 zip を作成
 ```
 
