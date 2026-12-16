@@ -89,3 +89,7 @@ npm run zip                 # Chrome Web Store 提出用 zip を作成
 サイトへのアクセス権限（ページの読み取りや変更）は一切使っていません。対象サイトを追加しても、新たな許可は求めません。
 
 データは外部へ一切送信しません。詳しくは [PRIVACY.md](PRIVACY.md) を参照してください。
+
+## ライセンス
+
+MIT License（`LICENSE` を参照）。
