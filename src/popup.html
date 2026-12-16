@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { width: 360px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .card { min-width: 0; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-height: 260px; overflow: auto; }
+    li { display: flex; gap: 8px; align-items: center; min-width: 0; }
+    li > :not(.title) { flex: none; }
+    li .title { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #status { font-size: 12px; }
+    #cleanup { width: 100%; padding: 8px 10px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #fff; }
+    #cleanup:disabled { background: var(--card); border-color: var(--line); color: var(--muted); font-weight: 400; cursor: default; }
+    #cleanupNote { text-align: center; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <h1>Once Upon a Tab</h1>
+    <label class="switch" data-i18n="toggleTitle" data-i18n-attr="title">
+      <input type="checkbox" id="enabled"><span></span>
+    </label>
+  </div>
+
+  <button id="cleanup" disabled></button>
+  <p class="muted" id="cleanupNote" hidden></p>
+
+  <div class="card row">
+    <span id="status"></span>
+    <button id="pause"></button>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="popupSkippedHeading"></h2>
+    <ul id="list"></ul>
+    <p class="muted" id="empty" data-i18n="popupEmpty"></p>
+  </div>
+
+  <div class="row muted">
+    <span id="total"></span>
+    <a href="#" id="options" data-i18n="popupSettings"></a>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

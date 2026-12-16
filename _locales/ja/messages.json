@@ -1,0 +1,211 @@
+{
+  "extName": {
+    "message": "Once Upon a Tab – 重複タブ防止"
+  },
+  "extShortName": {
+    "message": "Once Upon a Tab"
+  },
+  "extDescription": {
+    "message": "すでに開いているページを、リンクから新しいタブでもう一度開こうとすると自動でスキップします。初期設定はYouTubeとAmazon。対象サイトは自由に追加できます。"
+  },
+  "toggleTitle": {
+    "message": "有効 / 無効"
+  },
+  "popupStatusActive": {
+    "message": "重複タブをスキップしています"
+  },
+  "popupStatusPaused": {
+    "message": "$TIME$ まで一時停止中",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupStatusDisabled": {
+    "message": "無効になっています"
+  },
+  "popupPause": {
+    "message": "$MIN$分停止",
+    "placeholders": {
+      "min": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupResume": {
+    "message": "再開"
+  },
+  "popupCleanup": {
+    "message": "重複タブを整理（$COUNT$件）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCleanupDone": {
+    "message": "$COUNT$件の重複タブを閉じました",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNoDuplicates": {
+    "message": "重複しているタブはありません"
+  },
+  "popupSkippedHeading": {
+    "message": "最近スキップしたタブ"
+  },
+  "popupEmpty": {
+    "message": "まだありません。すでに開いているページを新しいタブで開こうとすると、ここに記録されます。"
+  },
+  "popupOpen": {
+    "message": "開く"
+  },
+  "popupOpenTitle": {
+    "message": "このタブを新しく開く（重複のまま開きます）"
+  },
+  "popupTotal": {
+    "message": "これまでに $COUNT$ 件スキップ",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSettings": {
+    "message": "設定"
+  },
+  "optionsTitle": {
+    "message": "Once Upon a Tab - 設定"
+  },
+  "optionsSaved": {
+    "message": "保存しました"
+  },
+  "optionsSitesHeading": {
+    "message": "対象サイト"
+  },
+  "optionsBehaviorHeading": {
+    "message": "動作"
+  },
+  "optionFocusLabel": {
+    "message": "前面で開いたときは既存のタブに切り替える"
+  },
+  "optionFocusHint": {
+    "message": "オフにすると、重複タブを閉じるだけでタブは切り替えません。裏で開いたタブ（中クリックなど）は常にフォーカスを奪いません。"
+  },
+  "optionsAllowedHeading": {
+    "message": "重複でも開けるケース"
+  },
+  "optionsAllowedBody": {
+    "message": "アドレスバーへのURL入力・貼り付け、タブの複製、ブックマーク、同じページ内のリンク、ポップアップの「開く」ボタンからは、重複していてもそのまま開きます。"
+  },
+  "optionsSitesHint": {
+    "message": "リンクから新しいタブで開いたページが、すでに開いているページと同じならスキップします。ここにあるサイトだけが対象です。"
+  },
+  "ruleBuiltin": {
+    "message": "初期設定"
+  },
+  "ruleExactMatch": {
+    "message": "URLが完全に一致したら同じページ"
+  },
+  "ruleMoreDomains": {
+    "message": "ほか$COUNT$件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleEdit": {
+    "message": "編集"
+  },
+  "ruleDelete": {
+    "message": "削除"
+  },
+  "ruleDeleteConfirm": {
+    "message": "「$NAME$」を削除しますか？",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleAdd": {
+    "message": "＋ サイトを追加"
+  },
+  "ruleRestore": {
+    "message": "初期設定に戻す"
+  },
+  "ruleRestoreConfirm": {
+    "message": "YouTube と Amazon のルールを初期設定に戻します。追加したサイトはそのまま残ります。"
+  },
+  "formAddTitle": {
+    "message": "サイトを追加"
+  },
+  "formEditTitle": {
+    "message": "ルールを編集"
+  },
+  "formName": {
+    "message": "名前（省略可）"
+  },
+  "formDomains": {
+    "message": "ドメイン"
+  },
+  "formDomainsHint": {
+    "message": "例: rakuten.co.jp。カンマか改行で区切って複数指定できます。サブドメインも対象になります。"
+  },
+  "formAdvanced": {
+    "message": "詳細設定（正規表現）"
+  },
+  "formPattern": {
+    "message": "正規表現"
+  },
+  "formPatternHint": {
+    "message": "URLに当てはめ、( ) で囲んだ部分が同じなら同じページとみなします。当てはまらないURLは対象外になります。空欄なら、URL全体（# 以降を除く）で比べます。"
+  },
+  "formTest": {
+    "message": "試しにURLを入力して確認"
+  },
+  "formTestMatch": {
+    "message": "このURLは「$KEY$」として比べられます",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "formTestNoMatch": {
+    "message": "このURLは対象外です（正規表現に当てはまりません）"
+  },
+  "formTestOtherDomain": {
+    "message": "このURLは対象外です（ドメインが違います）"
+  },
+  "formErrDomains": {
+    "message": "ドメインを1つ以上入力してください"
+  },
+  "formErrInvalidDomain": {
+    "message": "ドメインの形式が正しくありません: $LIST$",
+    "placeholders": {
+      "list": {
+        "content": "$1"
+      }
+    }
+  },
+  "formErrPattern": {
+    "message": "正規表現が正しくありません: $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1"
+      }
+    }
+  },
+  "formSave": {
+    "message": "保存"
+  },
+  "formCancel": {
+    "message": "キャンセル"
+  }
+}

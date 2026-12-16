@@ -1,0 +1,211 @@
+{
+  "extName": {
+    "message": "Once Upon a Tab – Duplicate Tab Blocker"
+  },
+  "extShortName": {
+    "message": "Once Upon a Tab"
+  },
+  "extDescription": {
+    "message": "Skips opening a page in a new tab from a link when it's already open. YouTube and Amazon by default; add any site you like."
+  },
+  "toggleTitle": {
+    "message": "On / Off"
+  },
+  "popupStatusActive": {
+    "message": "Skipping duplicate tabs"
+  },
+  "popupStatusPaused": {
+    "message": "Paused until $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupStatusDisabled": {
+    "message": "Turned off"
+  },
+  "popupPause": {
+    "message": "Pause $MIN$ min",
+    "placeholders": {
+      "min": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupResume": {
+    "message": "Resume"
+  },
+  "popupCleanup": {
+    "message": "Close duplicate tabs ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCleanupDone": {
+    "message": "Closed $COUNT$ duplicate tab(s)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNoDuplicates": {
+    "message": "No duplicate tabs open"
+  },
+  "popupSkippedHeading": {
+    "message": "Recently skipped"
+  },
+  "popupEmpty": {
+    "message": "Nothing yet. When you try to open a page that is already open, it shows up here."
+  },
+  "popupOpen": {
+    "message": "Open"
+  },
+  "popupOpenTitle": {
+    "message": "Open this tab anyway (as a duplicate)"
+  },
+  "popupTotal": {
+    "message": "$COUNT$ skipped so far",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSettings": {
+    "message": "Settings"
+  },
+  "optionsTitle": {
+    "message": "Once Upon a Tab - Settings"
+  },
+  "optionsSaved": {
+    "message": "Saved"
+  },
+  "optionsSitesHeading": {
+    "message": "Sites"
+  },
+  "optionsBehaviorHeading": {
+    "message": "Behavior"
+  },
+  "optionFocusLabel": {
+    "message": "Switch to the existing tab when opening in the foreground"
+  },
+  "optionFocusHint": {
+    "message": "When off, the duplicate is just closed without switching tabs. Tabs opened in the background (middle-click etc.) never steal focus."
+  },
+  "optionsAllowedHeading": {
+    "message": "Duplicates that still open"
+  },
+  "optionsAllowedBody": {
+    "message": "URLs typed or pasted into the address bar, duplicated tabs, bookmarks, links within the same page, and the popup's \"Open\" button always open, even if the page is already open."
+  },
+  "optionsSitesHint": {
+    "message": "A page opened from a link in a new tab is skipped when the same page is already open. Only the sites listed here are checked."
+  },
+  "ruleBuiltin": {
+    "message": "Default"
+  },
+  "ruleExactMatch": {
+    "message": "Same page when the URL matches exactly"
+  },
+  "ruleMoreDomains": {
+    "message": "+$COUNT$ more",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleEdit": {
+    "message": "Edit"
+  },
+  "ruleDelete": {
+    "message": "Delete"
+  },
+  "ruleDeleteConfirm": {
+    "message": "Delete \"$NAME$\"?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleAdd": {
+    "message": "+ Add a site"
+  },
+  "ruleRestore": {
+    "message": "Restore defaults"
+  },
+  "ruleRestoreConfirm": {
+    "message": "Reset the YouTube and Amazon rules to their defaults. Sites you added are kept."
+  },
+  "formAddTitle": {
+    "message": "Add a site"
+  },
+  "formEditTitle": {
+    "message": "Edit rule"
+  },
+  "formName": {
+    "message": "Name (optional)"
+  },
+  "formDomains": {
+    "message": "Domains"
+  },
+  "formDomainsHint": {
+    "message": "e.g. rakuten.co.jp. Separate several with commas or new lines. Subdomains are included."
+  },
+  "formAdvanced": {
+    "message": "Advanced (regular expression)"
+  },
+  "formPattern": {
+    "message": "Regular expression"
+  },
+  "formPatternHint": {
+    "message": "Applied to the URL. Pages are the same when the parts in ( ) match; URLs that don't match are ignored. Leave empty to compare the whole URL (ignoring #...)."
+  },
+  "formTest": {
+    "message": "Try a URL"
+  },
+  "formTestMatch": {
+    "message": "This URL is compared as \"$KEY$\"",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "formTestNoMatch": {
+    "message": "Not checked (doesn't match the regular expression)"
+  },
+  "formTestOtherDomain": {
+    "message": "Not checked (different domain)"
+  },
+  "formErrDomains": {
+    "message": "Enter at least one domain"
+  },
+  "formErrInvalidDomain": {
+    "message": "Invalid domain: $LIST$",
+    "placeholders": {
+      "list": {
+        "content": "$1"
+      }
+    }
+  },
+  "formErrPattern": {
+    "message": "Invalid regular expression: $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1"
+      }
+    }
+  },
+  "formSave": {
+    "message": "Save"
+  },
+  "formCancel": {
+    "message": "Cancel"
+  }
+}

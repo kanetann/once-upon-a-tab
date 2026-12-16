@@ -1,0 +1,17 @@
+{
+  "name": "once-upon-a-tab",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node test/e2e.cjs",
+    "store-assets": "node scripts/store-assets.cjs",
+    "icons": "python3 scripts/make_icons.py",
+    "privacy": "python3 scripts/build_privacy_html.py",
+    "zip": "rm -f once-upon-a-tab-$npm_package_version.zip && zip -r once-upon-a-tab-$npm_package_version.zip manifest.json _locales icons/icon16.png icons/icon48.png icons/icon128.png src"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}

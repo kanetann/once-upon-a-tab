@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Once Upon a Tab</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { padding: 32px 16px; }
+    main { max-width: 600px; margin: 0 auto; display: grid; gap: 16px; }
+    section { display: grid; gap: 8px; }
+    section > h2 { margin: 0; }
+    .card { display: grid; gap: 12px; }
+    .card .row + .row { border-top: 1px solid var(--line); padding-top: 12px; }
+    #saved { transition: opacity .3s; opacity: 0; }
+
+    .rule { align-items: flex-start; }
+    .rule .info { min-width: 0; flex: 1; display: grid; gap: 2px; }
+    .rule .name { font-weight: 600; display: flex; gap: 6px; align-items: center; }
+    .tag { font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+    .rule code { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    .rule .actions { display: flex; gap: 6px; align-items: center; flex: none; }
+    .buttons { display: flex; gap: 8px; justify-content: space-between; }
+    button.link { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 4px 0; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    #form label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
+    #form input, #form textarea {
+      font: inherit; font-weight: 400; color: var(--text); background: var(--bg);
+      border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%;
+    }
+    #form textarea { min-height: 56px; resize: vertical; }
+    #form .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    #form .hint { font-weight: 400; }
+    #form details { display: grid; gap: 8px; }
+    #form details[open] > summary { margin-bottom: 8px; }
+    #form summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+    #testResult { font-size: 12px; min-height: 1.5em; word-break: break-all; }
+    #testResult.ok { color: #059669; }
+    #formError { color: #dc2626; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="row">
+      <h1 data-i18n="optionsTitle"></h1>
+      <span class="muted" id="saved" data-i18n="optionsSaved"></span>
+    </div>
+
+    <section>
+      <h2 data-i18n="optionsSitesHeading"></h2>
+      <p class="muted" style="margin:0" data-i18n="optionsSitesHint"></p>
+      <div class="card" id="rules"></div>
+      <div class="buttons">
+        <button id="addRule" data-i18n="ruleAdd"></button>
+        <button id="restore" class="link" data-i18n="ruleRestore"></button>
+      </div>
+
+      <div class="card" id="form" hidden>
+        <h2 id="formTitle" style="margin:0"></h2>
+        <label><span data-i18n="formName"></span><input id="fName" autocomplete="off"></label>
+        <label>
+          <span data-i18n="formDomains"></span>
+          <textarea id="fDomains" class="mono" placeholder="rakuten.co.jp"></textarea>
+          <span class="muted hint" data-i18n="formDomainsHint"></span>
+        </label>
+        <details id="fAdvanced">
+          <summary data-i18n="formAdvanced"></summary>
+          <label>
+            <span data-i18n="formPattern"></span>
+            <input id="fPattern" class="mono" autocomplete="off" spellcheck="false" placeholder="(github\.com/[^/]+/[^/]+/issues/\d+)">
+            <span class="muted hint" data-i18n="formPatternHint"></span>
+          </label>
+        </details>
+        <label>
+          <span data-i18n="formTest"></span>
+          <input id="fTest" class="mono" autocomplete="off" spellcheck="false" placeholder="https://">
+          <span id="testResult"></span>
+        </label>
+        <div id="formError"></div>
+        <div class="buttons" style="justify-content:flex-end">
+          <button id="cancel" data-i18n="formCancel"></button>
+          <button id="save" class="primary" data-i18n="formSave"></button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="optionsBehaviorHeading"></h2>
+      <div class="card">
+        <div class="row">
+          <div>
+            <div data-i18n="optionFocusLabel"></div>
+            <div class="muted" data-i18n="optionFocusHint"></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="focusExisting"><span></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="optionsAllowedHeading"></h2>
+      <div class="card muted" data-i18n="optionsAllowedBody"></div>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
