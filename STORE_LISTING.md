@@ -121,9 +121,9 @@ https://kanetann.github.io/once-upon-a-tab/privacy.html
 
 ## 申請前チェックリスト
 
-- [ ] Chrome Web Store デベロッパー登録（初回のみ 5 ドル）
-- [ ] `manifest.json` の `version` を確定し、`npm run zip` で zip を作成
+- [x] Chrome Web Store デベロッパー登録（初回のみ 5 ドル。yt-caption-translator で登録済み）
+- [x] `manifest.json` の `version` を確定し、`npm run zip` で zip を作成（0.4.0）
 - [x] `docs/privacy.html` を公開して URL を確定
-- [ ] 実際の YouTube / Amazon と、追加したサイトで一通り動作確認
+- [x] 実際の YouTube / Amazon と、追加したサイトで一通り動作確認
 - [ ] 掲載情報（上記）・画像・カテゴリ・言語（日本語/英語）を入力
 - [ ] 公開範囲（公開 / 限定公開）を選んで審査に提出
