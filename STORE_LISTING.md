@@ -125,5 +125,5 @@ https://kanetann.github.io/once-upon-a-tab/privacy.html
 - [x] `manifest.json` の `version` を確定し、`npm run zip` で zip を作成（0.4.0）
 - [x] `docs/privacy.html` を公開して URL を確定
 - [x] 実際の YouTube / Amazon と、追加したサイトで一通り動作確認
-- [ ] 掲載情報（上記）・画像・カテゴリ・言語（日本語/英語）を入力
-- [ ] 公開範囲（公開 / 限定公開）を選んで審査に提出
+- [x] 掲載情報（上記）・画像・カテゴリ・言語（日本語/英語）を入力
+- [x] 公開範囲（公開 / 限定公開）を選んで審査に提出（2026-12-17 に 0.4.0 を申請）
