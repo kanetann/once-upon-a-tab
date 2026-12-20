@@ -1,4 +1,5 @@
 import { getSettings, updateSettings, isActive } from './settings.js';
+import { contentKey } from './rules.js';
 import { t, applyI18n } from './i18n.js';
 
 const PAUSE_MINUTES = 30;
@@ -14,6 +15,35 @@ function shortTitle(title) {
 
 function fmtTime(ms) {
   return new Date(ms).toLocaleTimeString(chrome.i18n.getUILanguage(), { hour: '2-digit', minute: '2-digit' });
+}
+
+/**
+ * 開いているタブを、ページごとに1つずつ引けるようにする。対象サイト外のページは URL で比べる。
+ * 同じページが複数あれば、このウィンドウのタブを優先する。
+ */
+async function openTabsByPage(rules) {
+  const pageOf = (url) => contentKey(url, rules) ?? url;
+  const [all, win] = await Promise.all([chrome.tabs.query({}), chrome.windows.getCurrent()]);
+  const byPage = new Map();
+  for (const tab of all.sort((a, b) => (b.windowId === win.id) - (a.windowId === win.id))) {
+    const page = pageOf(tab.pendingUrl || tab.url);
+    if (!byPage.has(page)) byPage.set(page, tab);
+  }
+  return { byPage, pageOf };
+}
+
+/** スキップ履歴のページへ移動する。まだ開いていればそのタブへ切り替え、なければ新しく開く */
+async function openSkipped(item, rules) {
+  const { skipped = [] } = await chrome.storage.session.get('skipped');
+  await chrome.storage.session.set({ skipped: skipped.filter((s) => !(s.at === item.at && s.url === item.url)) });
+  const { byPage, pageOf } = await openTabsByPage(rules);
+  const tab = byPage.get(pageOf(item.url));
+  if (tab) {
+    await chrome.tabs.update(tab.id, { active: true });
+    await chrome.windows.update(tab.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url: item.url });
+  }
 }
 
 async function renderCleanup() {
@@ -41,9 +71,10 @@ async function render() {
   }
 
   const { skipped = [] } = await chrome.storage.session.get('skipped');
+  const { byPage, pageOf } = await openTabsByPage(settings.rules);
   const list = $('list');
   list.replaceChildren();
-  for (const [i, item] of skipped.entries()) {
+  for (const item of skipped) {
     const li = document.createElement('li');
     const title = document.createElement('span');
     title.className = 'title';
@@ -53,12 +84,12 @@ async function render() {
     time.className = 'muted';
     time.textContent = fmtTime(item.at);
     const open = document.createElement('button');
-    open.textContent = t('popupOpen');
-    open.title = t('popupOpenTitle');
+    const isOpen = byPage.has(pageOf(item.url));
+    open.textContent = t(isOpen ? 'popupShow' : 'popupOpen');
+    open.title = t(isOpen ? 'popupShowTitle' : 'popupOpenTitle');
     open.addEventListener('click', async () => {
-      skipped.splice(i, 1);
-      await chrome.storage.session.set({ skipped });
-      await chrome.tabs.create({ url: item.url });
+      await openSkipped(item, settings.rules);
+      render();
     });
     li.append(title, time, open);
     list.append(li);

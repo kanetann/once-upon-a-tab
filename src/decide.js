@@ -25,6 +25,22 @@ export function findDuplicate({ tabId, key, sourceTabId, tabs, excluded, claimed
 }
 
 /**
+ * 表示中のタブがリンクから別のページへ移動し、そのページがほかのタブでも開いていたとき、閉じるタブを決める。
+ * 今見ているタブを残し、見ても聴いてもいないタブだけを閉じる（表示中・ピン留め・音声再生中は残す）。
+ * @param {object} p
+ * @param {number} p.tabId     移動したタブ
+ * @param {string} p.key       移動先のコンテンツキー
+ * @param {{id:number,key:string|null,active?:boolean,pinned?:boolean,audible?:boolean}[]} p.tabs  現在開いている全タブ
+ * @param {Set<number>} p.excluded  閉じる予定のタブ（重ねて閉じない）
+ * @returns {number[]} 閉じるタブ id
+ */
+export function findLeftBehind({ tabId, key, tabs, excluded }) {
+  return tabs
+    .filter((t) => t.id !== tabId && t.key === key && !excluded.has(t.id) && !t.active && !t.pinned && !t.audible)
+    .map((t) => t.id);
+}
+
+/**
  * すでに開いている重複タブの整理計画。同じキーのタブのうち 1 つを残し、残りを閉じる。
  * 残すタブの優先順: 表示中 > ピン留め > 音声再生中 > 左にあるもの。ピン留めタブは閉じない。
  * @param {{id:number,key:string|null,active?:boolean,pinned?:boolean,audible?:boolean,windowId:number,index:number}[]} tabs

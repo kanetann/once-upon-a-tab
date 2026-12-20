@@ -61,11 +61,17 @@
   "popupEmpty": {
     "message": "Nothing yet. When you try to open a page that is already open, it shows up here."
   },
+  "popupShow": {
+    "message": "Go to"
+  },
+  "popupShowTitle": {
+    "message": "Switch to the tab where it's open"
+  },
   "popupOpen": {
     "message": "Open"
   },
   "popupOpenTitle": {
-    "message": "Open this tab anyway (as a duplicate)"
+    "message": "Open in a new tab"
   },
   "popupTotal": {
     "message": "$COUNT$ skipped so far",
@@ -100,10 +106,10 @@
     "message": "Duplicates that still open"
   },
   "optionsAllowedBody": {
-    "message": "URLs typed or pasted into the address bar, duplicated tabs, bookmarks, links within the same page, and the popup's \"Open\" button always open, even if the page is already open."
+    "message": "URLs typed or pasted into the address bar, duplicated tabs, bookmarks and links within the same page always open, even if the page is already open."
   },
   "optionsSitesHint": {
-    "message": "A page opened from a link in a new tab is skipped when the same page is already open. Only the sites listed here are checked."
+    "message": "A page opened from a link in a new tab is skipped when the same page is already open. If a link you click in the tab you're viewing leads to a page that's open in another tab, that other tab is closed (unless it's visible, pinned or playing sound). Only the sites listed here are checked."
   },
   "ruleBuiltin": {
     "message": "Default"

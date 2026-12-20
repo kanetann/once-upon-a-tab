@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findDuplicate, planCleanup } from '../src/decide.js';
+import { findDuplicate, findLeftBehind, planCleanup } from '../src/decide.js';
 
 test('整理: 同じキーは1つだけ残し、優先順位に従う', () => {
   const t = (id, key, extra = {}) => ({ id, key, windowId: 1, index: id, ...extra });
@@ -82,4 +82,26 @@ test('先着タブが既に閉じられていれば claim は無視', () => {
     { id: 10, key: K },
   ];
   assert.equal(findDuplicate({ ...base, tabs, claimedBy: 11 }), null);
+});
+
+test('同じタブで移動: ほかのタブの同じページを閉じる。見ても聴いてもいないタブだけ', () => {
+  const tabs = [
+    { id: 10, key: K, active: true }, // 移動したタブ（残す）
+    { id: 2, key: K },
+    { id: 3, key: K, active: true }, // 別ウィンドウで表示中
+    { id: 4, key: K, pinned: true },
+    { id: 5, key: K, audible: true },
+    { id: 6, key: K }, // 閉じる予定
+    { id: 7, key: 'youtube:bbbbbbbbbbb' },
+    { id: 8, key: null },
+  ];
+  assert.deepEqual(findLeftBehind({ tabId: 10, key: K, tabs, excluded: new Set([6]) }), [2]);
+});
+
+test('同じタブで移動: ほかに同じページがなければ何も閉じない', () => {
+  const tabs = [
+    { id: 10, key: K, active: true },
+    { id: 7, key: 'youtube:bbbbbbbbbbb' },
+  ];
+  assert.deepEqual(findLeftBehind({ tabId: 10, key: K, tabs, excluded: new Set() }), []);
 });

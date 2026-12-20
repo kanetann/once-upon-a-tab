@@ -25,8 +25,9 @@
 ・重複タブを自動でスキップ
   - 裏で開いたとき（中クリックなど）は、黙って閉じるだけ。今見ているページはそのまま
   - 前面で開いたときは、すでに開いているタブに切り替え
+・同じタブの中でリンクをクリックして、ほかのタブで開いているページに移動したときは、ほかのタブを閉じて重複を解消（表示中・ピン留め・音声再生中のタブは閉じません）
 ・スキップした件数をアイコンのバッジで表示。通知やポップアップで作業を邪魔しません
-・スキップした履歴から、1クリックで開き直し
+・スキップした履歴から1クリックで移動。まだ開いていればそのタブに切り替え、閉じていれば開き直し
 ・アドレスバーへの貼り付けなどで開いた重複タブも、アイコンから1クリックでまとめて整理
 ・30分の一時停止
 
@@ -57,8 +58,9 @@ Features
 - Skips duplicate tabs automatically
   - Opened in the background (middle-click etc.): the duplicate is quietly closed and you stay where you are
   - Opened in the foreground: you're switched to the tab that's already open
+- Click a link in the same tab to a page that's open in another tab, and the other tab is closed (tabs that are visible, pinned or playing sound are kept)
 - The toolbar badge counts skipped tabs — no notifications or pop-ups to interrupt you
-- Reopen anything from the skipped list in one click
+- Jump to anything in the skipped list in one click: switch to it if it's still open, or reopen it
 - Clean up duplicates already open (e.g. pasted URLs) in one click from the toolbar
 - Pause for 30 minutes
 
@@ -92,8 +94,8 @@ Open tab URLs are only used to detect duplicates and are never sent anywhere. No
 | 権限 | 日本語 | 英語 |
 |---|---|---|
 | `tabs` | 開いているタブのURLを参照し、新しく開かれたタブと同じページがすでに開いているかを判定するため。重複タブを閉じたり、既存のタブへ切り替えたりするためにも使用する。 | To read the URLs of open tabs and determine whether a newly opened tab shows a page that is already open, and to close the duplicate or switch to the existing tab. |
-| `webNavigation` | タブがリンクから開かれたのか（判定対象）、アドレスバー入力やタブ複製など意図した操作なのか（対象外）を区別するため。 | To tell whether a tab was opened from a link (checked) or by an intentional action such as typing a URL or duplicating a tab (not checked). |
-| `storage` | 設定（対象サイトのルールなど）と、直近にスキップしたタブの履歴（最大30件、ブラウザ終了で消去）を保存するため。 | To store settings (such as site rules) and a short list of recently skipped tabs (max 30, cleared when the browser closes). |
+| `webNavigation` | タブがリンクから開かれたのか（判定対象）、アドレスバー入力やタブ複製など意図した操作なのか（対象外）を区別するため。同じタブの中でのリンクの移動と、戻る/進む・再読み込みを区別するためにも使用する。 | To tell whether a tab was opened from a link (checked) or by an intentional action such as typing a URL or duplicating a tab (not checked), and to tell link clicks within a tab apart from back/forward and reloads. |
+| `storage` | 設定（対象サイトのルールなど）と、直近にスキップしたタブの履歴（最大30件）、各タブで開いている対象ページの識別子を保存するため。履歴と識別子はブラウザ終了で消去。 | To store settings (such as site rules), a short list of recently skipped tabs (max 30) and which supported page each tab shows. The list and page identifiers are cleared when the browser closes. |
 | `alarms` | 一時停止の終了時刻にアイコンの表示を元に戻すため。 | To restore the toolbar badge when a pause ends. |
 
 ホスト権限（サイトへのアクセス権限）は使用していない。ページの内容の読み取りや変更は一切行わない。

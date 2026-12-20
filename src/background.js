@@ -1,6 +1,6 @@
 import { contentKey } from './rules.js';
 import { getSettings, withDefaults, isActive } from './settings.js';
-import { findDuplicate, planCleanup } from './decide.js';
+import { findDuplicate, findLeftBehind, planCleanup } from './decide.js';
 
 
 // リンクから新しいタブが開かれてから、この時間内に対象URLへ到達したら判定する
@@ -15,6 +15,12 @@ const fresh = new Map();
 const blocked = new Set();
 /** 同時に複数開かれたときの先着: key -> { tabId, at } */
 const claims = new Map();
+/** リンクから開かれたタブの作成時刻: tabId -> createdAt（この間の移動は新しいタブ側の判定に任せる） */
+const linkOpened = new Map();
+/** 作られたばかりで、まだ最初のページを読み込んでいないタブ */
+const newTabs = new Set();
+
+const warn = (e) => console.warn('[once-upon-a-tab]', e);
 
 // 設定はメモリに持っておき、変更されたら更新する（判定を同期的に始めるため）
 let settings = null;
@@ -27,6 +33,7 @@ const ready = getSettings().then((s) => (settings = s));
 
 chrome.webNavigation.onCreatedNavigationTarget.addListener((d) => {
   fresh.set(d.tabId, { sourceTabId: d.sourceTabId, createdAt: Date.now() });
+  linkOpened.set(d.tabId, Date.now());
   evaluate(d.tabId, d.url);
 });
 
@@ -37,7 +44,10 @@ chrome.webNavigation.onBeforeNavigate.addListener((d) => {
 chrome.tabs.onRemoved.addListener((tabId) => {
   fresh.delete(tabId);
   blocked.delete(tabId);
+  linkOpened.delete(tabId);
+  newTabs.delete(tabId);
   for (const [key, c] of claims) if (c.tabId === tabId) claims.delete(key);
+  keysReady.then(() => setTabKey(tabId, null));
 });
 
 async function evaluate(tabId, url) {
@@ -65,7 +75,7 @@ async function evaluate(tabId, url) {
 
   handle({ tabId, url, key, entry, claimedBy }).catch((e) => {
     blocked.delete(tabId);
-    console.warn('[once-upon-a-tab]', e);
+    warn(e);
   });
 }
 
@@ -108,6 +118,89 @@ async function handle({ tabId, url, key, entry, claimedBy }) {
 async function focusTab(tab) {
   await chrome.tabs.update(tab.id, { active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
+}
+
+// ---- 同じタブの中での移動 ---------------------------------------------------
+// 表示中のタブでリンクをクリックして、ほかのタブで開いているページへ移動したら、ほかのタブを閉じる
+// （今見ているタブを残す）。アドレスバー入力・戻る/進む・再読み込み（セッション復元と
+// 閉じたタブの復元を含む）は transitionType が link にならないので対象外。
+// YouTube はページを読み直さずに URL だけ変えるので onHistoryStateUpdated も見る。
+
+/**
+ * 各タブが今いるページのキー: tabId -> key（対象外のページなら持たない）。
+ * 移動の前後でページが変わったかを見るため。service worker は止まるとメモリを失うので
+ * storage.session にも書く（ブラウザを終了すると消える）。
+ */
+let tabKeys = new Map();
+const keysReady = chrome.storage.session.get('tabKeys').then(({ tabKeys: saved = {} }) => {
+  tabKeys = new Map(Object.entries(saved).map(([id, key]) => [Number(id), key]));
+});
+
+function setTabKey(tabId, key) {
+  if ((tabKeys.get(tabId) ?? null) === key) return;
+  if (key) tabKeys.set(tabId, key);
+  else tabKeys.delete(tabId);
+  saveTabKeys();
+}
+
+function saveTabKeys() {
+  return chrome.storage.session.set({ tabKeys: Object.fromEntries(tabKeys) }).catch(warn);
+}
+
+/** 開いているタブのキーを記録し直す（インストール・更新・ブラウザ起動・設定変更のとき） */
+async function seedTabKeys() {
+  if (!settings) await ready;
+  await keysReady;
+  const all = await chrome.tabs.query({});
+  tabKeys = new Map();
+  for (const t of all) {
+    const key = contentKey(t.url, settings.rules);
+    if (key) tabKeys.set(t.id, key);
+  }
+  await saveTabKeys();
+}
+
+chrome.tabs.onCreated.addListener((tab) => newTabs.add(tab.id));
+
+chrome.webNavigation.onCommitted.addListener((d) => {
+  if (d.frameId === 0) pageChanged(d).catch(warn);
+});
+
+chrome.webNavigation.onHistoryStateUpdated.addListener((d) => {
+  if (d.frameId === 0) pageChanged(d).catch(warn);
+});
+
+async function pageChanged({ tabId, url, transitionType, transitionQualifiers = [] }) {
+  if (!settings) await ready;
+  await keysReady;
+  // ここから await までは同期処理。同じタブで続けて移動しても、前後のページを取り違えない
+  const key = contentKey(url, settings.rules);
+  const prev = tabKeys.get(tabId) ?? null;
+  setTabKey(tabId, key);
+  // 新しいタブの最初のページは「移動」ではない（タブの複製や、拡張・ポップアップから開いたタブなど）
+  if (newTabs.delete(tabId)) return;
+  if (!key || key === prev) return; // 同じ動画の中での移動（再生位置の変更など）は対象外
+  if (transitionType !== 'link' || transitionQualifiers.includes('forward_back')) return;
+  const openedAt = linkOpened.get(tabId);
+  if (openedAt != null && Date.now() - openedAt < FRESH_WINDOW_MS) return;
+  if (blocked.has(tabId) || !isActive(settings)) return;
+
+  const all = await chrome.tabs.query({});
+  const tabs = all.map((t) => ({ ...t, key: contentKey(t.pendingUrl || t.url, settings.rules) }));
+  const self = tabs.find((t) => t.id === tabId);
+  // 裏のタブでの移動（自動再生など）では閉じない。待っている間にさらに移動していたら何もしない
+  if (!self?.active || self.key !== key) return;
+  const close = findLeftBehind({ tabId, key, tabs, excluded: blocked });
+  if (close.length === 0) return;
+
+  for (const id of close) blocked.add(id);
+  await chrome.tabs.remove(close);
+  await recordSkipped(
+    close.map((id) => {
+      const t = tabs.find((x) => x.id === id);
+      return { url: t.url, title: t.title || t.url };
+    }),
+  );
 }
 
 // ---- 既存の重複タブの整理 -------------------------------------------------
@@ -189,6 +282,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     settings = withDefaults(changes.settings.newValue);
     updateBadge();
     syncPauseAlarm();
+    seedTabKeys().catch(warn); // ルールが変わるとキーも変わる
   }
   if (area === 'session' && changes.unseen) updateBadge();
 });
@@ -200,8 +294,10 @@ chrome.alarms.onAlarm.addListener((a) => {
 chrome.runtime.onInstalled.addListener(() => {
   updateBadge();
   syncPauseAlarm();
+  seedTabKeys().catch(warn);
 });
 chrome.runtime.onStartup.addListener(() => {
   updateBadge();
   syncPauseAlarm();
+  seedTabKeys().catch(warn);
 });

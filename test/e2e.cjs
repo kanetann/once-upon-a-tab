@@ -25,7 +25,8 @@ const LINKS = `
   <a id="z2" href="https://www.youtube.com/watch?v=${Z}&list=L">Z2</a>
   <a id="blank" target="_blank" href="https://www.youtube.com/watch?v=${X}">X blank</a>
   <a id="amz" href="https://www.amazon.co.jp/Some-Product/dp/${ASIN}/ref=sr_1_1">AMZ</a>
-  <a id="shop" href="https://shop.example.com/item/42?color=red">SHOP</a>`;
+  <a id="shop" href="https://shop.example.com/item/42?color=red">SHOP</a>
+  <a id="spa" href="https://www.youtube.com/watch?v=${Z}" onclick="history.pushState({}, '', this.href); return false;">Z spa</a>`;
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ouat-'));
@@ -178,6 +179,88 @@ const LINKS = `
   await popup.reload();
   await sleep(600);
   check('重複なし: ボタンは表示・無効', (await btn.isVisible()) && (await btn.isDisabled()));
+
+  // ここからは Chrome のタブ一覧で数える（ctx.pages() には新しいタブが遅れて載ることがある）
+  const tabCount = (id) =>
+    sw.evaluate((id) => chrome.tabs.query({}).then((ts) => ts.filter((t) => (t.pendingUrl || t.url).includes(id)).length), id);
+  const activeUrl = () => sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.url);
+
+  // 13. ポップアップ: まだ開いているページは「表示」で切り替え、閉じたページは「開く」で開き直す
+  await search.bringToFront();
+  await search.click('#y', { button: 'middle' }); // Y は開いているのでスキップされ、履歴の先頭に入る
+  await sleep(1200);
+  await popup.reload();
+  await sleep(600);
+  const yItem = popup.locator('#list li').first();
+  check('ポップアップ: 開いているページは「表示」', (await yItem.locator('button').textContent()) === '表示', await yItem.locator('button').textContent());
+  const listBefore = await popup.locator('#list li').count();
+  await yItem.locator('button').click();
+  await sleep(800);
+  check('ポップアップ「表示」: 既存タブに切り替え、タブは増えない', (await activeUrl()).includes(Y) && (await tabCount(Y)) === 1, await activeUrl());
+  check('ポップアップ「表示」: 履歴から消える', (await popup.locator('#list li').count()) === listBefore - 1);
+
+  await sw.evaluate(async (asin) => {
+    const ts = await chrome.tabs.query({});
+    await chrome.tabs.remove(ts.filter((t) => t.url.includes(asin)).map((t) => t.id));
+  }, ASIN);
+  await popup.bringToFront();
+  await popup.reload();
+  await sleep(600);
+  const amzItem = popup.locator('#list li', { has: popup.locator(`span[title*="${ASIN}"]`) });
+  check('ポップアップ: 閉じたページは「開く」', (await amzItem.locator('button').textContent()) === '開く', await amzItem.locator('button').textContent());
+  await amzItem.locator('button').click();
+  await sleep(1000);
+  check('ポップアップ「開く」: 新しいタブで開く', (await tabCount(ASIN)) === 1);
+
+  // 14. 同じタブの中でリンクから移動し、ほかのタブで開いているページになった → ほかのタブを閉じる
+  await sw.evaluate(() => {
+    globalThis.__hist = [];
+    chrome.webNavigation.onHistoryStateUpdated.addListener((d) => globalThis.__hist.push(d));
+  });
+  const skippedBefore = (await sw.evaluate(() => chrome.storage.session.get('skipped'))).skipped.length;
+  await search.bringToFront();
+  await search.click('#y'); // 普通のクリック（同じタブで移動）。Y はほかのタブで開いている
+  await sleep(1200);
+  check('同じタブで移動: ほかのタブの同じページを閉じる', search.url().includes(Y) && (await tabCount(Y)) === 1, `${search.url()} Y=${await tabCount(Y)}`);
+  check('同じタブで移動: 今のタブはそのまま表示', (await activeUrl()) === search.url(), await activeUrl());
+  const skippedAfter = (await sw.evaluate(() => chrome.storage.session.get('skipped'))).skipped.length;
+  check('同じタブで移動: 閉じたタブは履歴に残る', skippedAfter === skippedBefore + 1, `${skippedBefore} -> ${skippedAfter}`);
+
+  // 14b. YouTube のようにページを読み直さず URL だけ変わる移動（history.pushState）
+  await search.click('#spa');
+  await sleep(1200);
+  const hist = await sw.evaluate(() => globalThis.__hist.map((d) => `${d.transitionType}[${d.transitionQualifiers}]`));
+  check('pushState での移動: ほかのタブの同じページを閉じる', search.url().includes(Z) && (await tabCount(Z)) === 1, `${search.url()} Z=${await tabCount(Z)} hist=${hist}`);
+
+  // 14c. 同じ動画の中での移動（パラメータ違い）は、意図して開いた重複を閉じない
+  const zTyped = await ctx.newPage();
+  await zTyped.goto(`https://www.youtube.com/watch?v=${Z}`);
+  await sleep(500);
+  await search.bringToFront();
+  await search.click('#z2');
+  await sleep(1200);
+  check('同じ動画の中での移動: ほかのタブは閉じない', search.url().includes('list=L') && (await tabCount(Z)) === 2, `Z=${await tabCount(Z)}`);
+
+  // 14d. 戻る/進む は対象外
+  const yTyped = await ctx.newPage();
+  await yTyped.goto(`https://www.youtube.com/watch?v=${Y}`);
+  await sleep(500);
+  await search.bringToFront();
+  await search.goBack({ waitUntil: 'commit' }).catch(() => {});
+  await sleep(600);
+  await search.goBack({ waitUntil: 'commit' }).catch(() => {});
+  await sleep(1200);
+  check('戻る: ほかのタブは閉じない', search.url().includes(Y) && (await tabCount(Y)) === 2, `${search.url()} Y=${await tabCount(Y)}`);
+
+  // 14e. 裏のタブでの移動（自動再生など）では閉じない
+  const xBefore = await tabCount(X);
+  await zTyped.click('#x'); // zTyped は裏にある（検索タブと同じウィンドウ）。X はほかの裏のタブで開いている
+  await sleep(1200);
+  check('裏のタブでの移動: ほかのタブは閉じない', zTyped.url().includes(X) && (await tabCount(X)) === xBefore + 1 && (await activeUrl()) === search.url(), `X=${xBefore}->${await tabCount(X)} active=${await activeUrl()}`);
+
+  // 一時停止のテスト用に、検索結果へ戻しておく（Y は yTyped で開いている）
+  await search.goto('https://www.youtube.com/results?search_query=test');
+  await sleep(500);
 
   // 11. 一時停止中はスキップしない
   await sw.evaluate(async () => {
